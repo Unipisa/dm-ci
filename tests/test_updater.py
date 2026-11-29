@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import subprocess
 import tempfile
 import threading
@@ -17,6 +18,9 @@ class UpdateEndpointTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         root = Path(self.temp.name)
+        history_env = patch.dict(os.environ, {"DM_CI_HISTORY_PATH": str(root / "history.sqlite3")})
+        history_env.start()
+        self.addCleanup(history_env.stop)
         self.projects = {}
         for name in ("a", "b", "c"):
             path = root / name
@@ -226,6 +230,11 @@ class ComposeExecutionTests(unittest.TestCase):
 
 class ShutdownTests(unittest.IsolatedAsyncioTestCase):
     async def test_shutdown_discards_pending_and_waits_for_active(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        history_env = patch.dict(os.environ, {"DM_CI_HISTORY_PATH": str(Path(temp.name) / "history.sqlite3")})
+        history_env.start()
+        self.addCleanup(history_env.stop)
         started = threading.Event()
         release = threading.Event()
         processed = []

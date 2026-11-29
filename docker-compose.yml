@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   app:
     image: ghcr.io/unipisa/dm-ci
@@ -9,7 +7,17 @@ services:
       - ./config.ini:/app/config.ini:ro
       - /root/docker:/root/docker
       - /var/run/docker.sock:/var/run/docker.sock
+      - history:/app/data
     environment:
-      - PYTHONUNBUFFERED=1
+      PYTHONUNBUFFERED: "1"
+      DM_CI_UI_USERNAME: ${DM_CI_UI_USERNAME:-}
+      DM_CI_UI_PASSWORD: ${DM_CI_UI_PASSWORD:-}
+      DM_CI_SESSION_SECRET: ${DM_CI_SESSION_SECRET:-}
+      DM_CI_PUBLIC_URL: ${DM_CI_PUBLIC_URL:-}
+      DM_CI_COOKIE_SECURE: ${DM_CI_COOKIE_SECURE:-true}
+      DM_CI_HISTORY_PATH: /app/data/history.sqlite3
     # An active job may spend up to 600 seconds in each of two commands.
     stop_grace_period: 21m
+
+volumes:
+  history:
